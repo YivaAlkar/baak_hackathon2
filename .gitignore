@@ -41,11 +41,23 @@ Thumbs.db
 Desktop.ini
 .DS_Store
 
-# Node / JS (if added later)
+# Node / JS
 node_modules/
 npm-debug.log
 yarn-error.log
+package-lock.json
+yarn.lock
+
+# Logs and Databases
+*.log
+*.sqlite
+*.db
 
 # Temporary data
-*.log
 tmp/
+.cache/
+.pytest_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+*.spec
