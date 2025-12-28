@@ -1,0 +1,10 @@
+fastapi==0.115.6
+uvicorn[standard]==0.32.1
+pandas==2.2.3
+numpy==2.1.3
+python-multipart==0.0.12
+ortools==9.11.4210
+fastapi
+uvicorn[standard]
+pandas
+numpy

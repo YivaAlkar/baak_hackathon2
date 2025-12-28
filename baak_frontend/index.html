@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="tr">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BAAK — Rota Optimizasyonu (Nilüfer)</title>
+  <link rel="icon" href="./assets/nilufer_logo.png" type="image/png" />
+
+  <!-- Leaflet CSS -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+    integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
+
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+
+<body>
+  <div class="app">
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+      <div class="brand">
+        <!-- <div class="brandMark">🟩</div> -->
+        <div class="brandText">
+          <img src="./assets/nilufer_logo.png" alt="Nilüfer Belediyesi"
+            style="height: 120px; display: block; margin: 0 auto 10px auto;">
+          <!-- <div class="brandTop">Nilüfer Belediyesi</div> -->
+          <div class="brandBottom">BAAK — Rota Optimizasyonu</div>
+        </div>
+      </div>
+
+      <nav class="nav">
+        <button class="navItem active" data-view="routes">🚛 Günlük Rotalar</button>
+        <button class="navItem" data-view="fleet">🧰 Araç Filosu</button>
+        <button class="navItem" data-view="fill">📊 Mahalle Doluluk</button>
+        <button class="navItem" data-view="settings">⚙️ Ayarlar</button>
+      </nav>
+
+      <div class="sidebarVehicles">
+        <div class="svHeader">
+          <div class="svTitle">Aktif Araçlar</div>
+          <div class="svPill"><span id="activeCount">0</span></div>
+        </div>
+
+        <div id="vehicleList" class="svList"></div>
+      </div>
+
+      <div class="sidebarFooter">
+        <div class="dot ok"></div>
+        <div class="muted">Backend: <span id="backendState">Bağlı değil</span></div>
+      </div>
+    </aside>
+
+    <!-- MAIN -->
+    <main class="main">
+      <!-- TOP BAR -->
+      <header class="topbar">
+        <div class="topbarLeft">
+          <div class="pageTitle">Rota Yönetim Paneli</div>
+
+          <div class="controls">
+            <label class="ctrl">
+              <span>Gün</span>
+              <select id="daySelect">
+                <option>Pazartesi</option>
+                <option>Salı</option>
+                <option>Çarşamba</option>
+                <option>Perşembe</option>
+                <option>Cuma</option>
+                <option>Cumartesi</option>
+                <option>Pazar</option>
+              </select>
+            </label>
+
+            <label class="ctrl">
+              <span>Mahalle</span>
+              <select id="neighborhoodSelect">
+                <option value="">(Tümü)</option>
+              </select>
+            </label>
+
+            <!-- Recommendation UI -->
+            <span id="recommendationInfo" style="display:none; margin-left: 10px;"></span>
+          </div>
+        </div>
+
+        <div class="topbarRight">
+          <!-- Optimize butonu bunu kullanacağız -->
+          <button id="btnNewRoute" class="btn primary">Yeni Rota Hesapla</button>
+
+        </div>
+      </header>
+
+      <!-- CONTENT GRID -->
+      <section class="content">
+        <!-- LEFT COLUMN -->
+        <div class="leftCol">
+          <div class="cardTitleRow">
+            <div class="cardTitle">Aktif Araçlar</div>
+            <div class="pill"><span id="activeCount">0</span></div>
+            <button id="btnClearRoute" style="margin-left:auto; font-size:11px; padding: 4px 8px; cursor:pointer;"
+              class="btn secondary">Rotayı Temizle</button>
+          </div>
+
+          <div id="vehicleList" class="vehicleList"></div>
+
+          <!-- STATS: burada görünmesi mantıklı -->
+          <div style="margin-top:12px;">
+            <div>Mesafe (km): <strong><span id="distanceVal">-</span></strong></div>
+            <div>Yakıt (L): <strong><span id="fuelVal">-</span></strong></div>
+            <div>Durak: <strong><span id="stopsVal">-</span></strong></div>
+          </div>
+
+          <!-- Decision Support / Suggestion Panel -->
+          <div id="aiSuggestionPanel" class="aiPanel" style="display:none;">
+            <div class="aiHeader">
+              <span>💡 Uyarı / Öneri</span>
+            </div>
+            <div id="aiContent" class="aiContent">
+              Rota analizi bekleniyor...
+            </div>
+          </div>
+        </div>
+
+        <!-- RIGHT COLUMN (map) -->
+        <div class="rightCol">
+          <div class="mapWrap">
+            <div id="map"></div>
+
+            <div class="mapLegend">
+              <div class="legendTitle">Harita</div>
+              <div class="legendItem"><span class="sw swRoad"></span> Yol Ağı</div>
+              <div class="legendItem"><span class="sw swRoute"></span> Seçili Araç Rotası</div>
+            </div>
+          </div>
+
+          <div class="kpis">
+            <div class="kpi">
+              <div class="kpiLabel">Toplam Tonaj</div>
+              <div id="kpiTonnage" class="kpiValue">— ton</div>
+              <div class="kpiHint">Seçili gün / filtreye göre</div>
+            </div>
+
+            <div class="kpi">
+              <div class="kpiLabel">Ortalama Doluluk</div>
+              <div id="kpiFill" class="kpiValue">— ton</div>
+              <div class="kpiHint">Araç başına ortalama</div>
+            </div>
+
+            <div class="kpi">
+              <div class="kpiLabel">Aktif Araç</div>
+              <div id="kpiActive" class="kpiValue">—</div>
+              <div class="kpiHint">Bugün çalışan araç sayısı</div>
+            </div>
+          </div>
+
+          <!-- Alt Buton Grubu -->
+          <div style="margin-top: 20px; text-align: right;">
+            <button id="btnBottomClear" class="btn secondary" style="width:100%;">🗑️ Rotayı Temizle</button>
+          </div>
+
+          <div id="status" class="status">Hazır.</div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Leaflet JS (1 kere) -->
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+    integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+
+  <!-- Turf (1 kere) -->
+  <script src="https://unpkg.com/@turf/turf@6/turf.min.js"></script>
+
+  <!-- Leaflet Heat -->
+  <script src="https://unpkg.com/leaflet.heat@0.2.0/dist/leaflet-heat.js"></script>
+
+  <!-- Senin JS dosyan en sonda, 1 kere -->
+  <script src="./app.js"></script>
+</body>
+
+</html>
