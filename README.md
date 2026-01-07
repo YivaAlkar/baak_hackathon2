@@ -4,8 +4,6 @@
 
 Bu proje, Nilüfer Belediyesi için geliştirilmiş, atık toplama süreçlerini optimize eden, veriye dayalı bir web uygulamasıdır. Mahalle bazlı nüfus ve konteyner verilerini kullanarak en verimli rotaları hesaplar, araç doluluk oranlarını analiz eder ve yapay zeka destekli öneriler sunar.
 
-![Ekran Görüntüsü](https://via.placeholder.com/800x450?text=BAAK+Uygulama+Goruntusu)
-*(Buraya projenizin ekran görüntüsünü ekleyebilirsiniz)*
 
 ## 🚀 Özellikler
 
